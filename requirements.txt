@@ -1,0 +1,8 @@
+# Runtime dependencies for Case Study 40: Suspicious Login Followed by Data Access
+joblib
+matplotlib
+numpy
+pandas
+plotly
+scikit-learn
+streamlit

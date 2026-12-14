@@ -1,0 +1,35 @@
+time,source,detail
+2026-11-24 23:46:00,Authentication,FAIL from 185.190.17.7 on NEW-8983
+2026-11-24 23:46:20,Authentication,FAIL from 185.190.17.7 on NEW-8983
+2026-11-24 23:46:40,Authentication,FAIL from 185.190.17.7 on NEW-8983
+2026-11-24 23:47:00,Authentication,SUCCESS from 185.190.17.7 on NEW-8983
+2026-11-24 23:47:38,Application,GET /records/customer
+2026-11-24 23:47:41,File access,DOWNLOAD payroll_145.xlsx [HIGH] 39.5 MB
+2026-11-24 23:48:03,Application,GET /records/customer
+2026-11-24 23:48:06,File access,VIEW payroll_8.xlsx [HIGH] 0.3 MB
+2026-11-24 23:51:18,Application,GET /records/customer
+2026-11-24 23:51:21,File access,DOWNLOAD payroll_44.xlsx [HIGH] 22.0 MB
+2026-11-24 23:52:36,Application,GET /home
+2026-11-24 23:52:39,File access,DOWNLOAD doc_243.xlsx [LOW] 17.9 MB
+2026-11-24 23:53:03,Application,GET /records/customer
+2026-11-24 23:53:06,File access,VIEW payroll_112.xlsx [HIGH] 0.1 MB
+2026-11-24 23:54:57,Application,GET /records/customer
+2026-11-24 23:55:00,File access,DOWNLOAD payroll_30.xlsx [HIGH] 39.5 MB
+2026-11-24 23:55:58,Application,GET /tickets
+2026-11-24 23:56:01,File access,DOWNLOAD doc_223.xlsx [LOW] 30.0 MB
+2026-11-24 23:57:14,Application,GET /records/customer
+2026-11-24 23:57:17,File access,DOWNLOAD payroll_26.xlsx [HIGH] 32.0 MB
+2026-11-24 23:58:16,Application,GET /records/customer
+2026-11-24 23:58:19,File access,DOWNLOAD payroll_3.xlsx [HIGH] 40.9 MB
+2026-11-25 00:00:38,Application,GET /records/customer
+2026-11-25 00:00:41,File access,DOWNLOAD payroll_12.xlsx [HIGH] 73.2 MB
+2026-11-25 00:02:12,Application,GET /records/customer
+2026-11-25 00:02:15,File access,DOWNLOAD payroll_129.xlsx [HIGH] 72.9 MB
+2026-11-25 00:04:08,Application,GET /records/customer
+2026-11-25 00:04:11,File access,DOWNLOAD payroll_198.xlsx [HIGH] 11.5 MB
+2026-11-25 00:06:48,Application,GET /records/customer
+2026-11-25 00:06:51,File access,DOWNLOAD payroll_212.xlsx [HIGH] 29.8 MB
+2026-11-25 00:09:33,Application,GET /home
+2026-11-25 00:09:36,File access,DOWNLOAD doc_46.xlsx [LOW] 70.2 MB
+2026-11-25 00:10:29,Application,GET /records/customer
+2026-11-25 00:10:32,File access,DOWNLOAD payroll_290.xlsx [HIGH] 18.8 MB

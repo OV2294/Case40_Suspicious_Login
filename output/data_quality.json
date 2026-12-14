@@ -1,0 +1,14 @@
+{
+  "auth": {
+    "raw": 1421,
+    "clean": 1387
+  },
+  "file_access": {
+    "raw": 8744,
+    "clean": 8531
+  },
+  "application": {
+    "raw": 8741,
+    "clean": 8531
+  }
+}
