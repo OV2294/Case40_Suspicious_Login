@@ -1,4 +1,5 @@
 """Synthetic NOISY logs: authentication, application (raw text), file access."""
+from collections import Counter
 import random
 import pandas as pd
 from datetime import datetime, timedelta
@@ -77,3 +78,21 @@ pd.DataFrame(files, columns="time user session file sensitivity action size_mb".
 open("data/application.log", "w").write("\n".join(app))
 pd.DataFrame(truth, columns=["session", "label"]).to_csv(
     "data/ground_truth.csv", index=False)
+
+# ---- Console summary --------------------------------------------------------
+line = "=" * 62
+print(line + "\n SYNTHETIC LOG GENERATOR - Case Study 40\n" + line)
+print(f"Sessions generated : {len(kinds)}  (users: {len(USERS)})")
+print("\nSession types (M = malicious, B = benign):")
+for k, n in Counter(kinds).most_common():
+    print(
+        f"  {k:<11}{n:>5}   {'M' if k in ('attack', 'stealth', 'insider') else 'B'}")
+bad = sum(label for _, label in truth)
+print(
+    f"\nMalicious sessions : {bad} of {len(truth)} ({100 * bad / len(truth):.1f}%)")
+print("\nFiles written to data/ (noise already injected):")
+for name, n in [("auth_log.csv", len(auth)), ("file_access_log.csv", len(files)),
+                ("application.log", len(app)), ("ground_truth.csv", len(truth))]:
+    print(f"  {name:<22}{n:>6} rows")
+print("Noise added: duplicates, missing IP/size, negative sizes, mixed time formats,")
+print("             untidy usernames and corrupted log lines.")

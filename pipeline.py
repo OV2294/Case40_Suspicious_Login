@@ -108,8 +108,23 @@ def features(s):
 def main():
     s, auth, app, files, quality = prepare(
         "data/auth_log.csv", open("data/application.log").read(), "data/file_access_log.csv")
+    line = "=" * 62
+    print(line + "\n STEP 1: DATA CLEANING\n" + line)
+    print(f"{'Log source':<16}{'Raw rows':>10}{'Clean rows':>12}{'Removed':>9}")
+    for name, q in quality.items():
+        print(
+            f"{name:<16}{q['raw']:>10,}{q['clean']:>12,}{q['raw'] - q['clean']:>9,}")
     s = s.merge(pd.read_csv("data/ground_truth.csv"), on="session")
     X = features(s)
+    print("\n" + line + "\n STEP 2: CORRELATION AND FEATURE ENGINEERING\n" + line)
+    print(f"Sessions built from the three logs : {len(s):,}")
+    print(f"Features per session               : {len(FEATURES)}")
+    print("Features:")
+    print("  login   :", ", ".join(FEATURES[:5]))
+    print("  activity:", ", ".join(FEATURES[5:]))
+    print(
+        f"Malicious sessions                 : {int(s.label.sum())} ({100 * s.label.mean():.1f}%)")
+    print("\n" + line + "\n STEP 3: DETECTION MODELS (5-fold cross-validation)\n" + line)
     models = {
         "Logistic Regression": make_pipeline(StandardScaler(), LogisticRegression(class_weight="balanced", max_iter=2000)),
         "Random Forest": RandomForestClassifier(n_estimators=300, min_samples_leaf=2, class_weight="balanced", random_state=42),
@@ -149,11 +164,30 @@ def main():
         "output/incident_timeline.csv", index=False)
     open("output/incident_report.md", "w").write(narrative(top))
     json.dump(quality, open("output/data_quality.json", "w"), indent=2)
-    print("Best:", best, "| sessions", len(s), "| attacks",
-          int(s.label.sum()), "| alerts", int(s.flagged.sum()))
-    print(quality)
-    print(results.to_string(index=False))
+    print(f"{'Model':<22}{'Precision':>10}{'Recall':>8}{'F1':>7}{'PR-AUC':>8}{'FP':>5}{'FN':>5}")
+    for r in results.itertuples():
+        print(f"{r.model:<22}{r.precision:>10.3f}{r.recall:>8.3f}{r.f1:>7.3f}{r.PR_AUC:>8.3f}{r.FP:>5}{r.FN:>5}")
+    r = results.set_index("model").loc[best]
+    print(f"\nBest model (highest F1): {best}")
+    print(
+        f"  It finds {int(r.TP)} of {int(r.TP + r.FN)} attacks and raises {int(r.FP)} false alarms.")
+    print("\n" + line + "\n STEP 4: ALERTS\n" + line)
+    print(f"Sessions analysed: {len(s):,} | Alerts (risk >= 50): {int(s.flagged.sum())}"
+          f" | Users with alerts: {s[s.flagged == 1].user.nunique()}")
+    print("\nTop 10 highest-risk sessions:")
+    print(f"{'session':<9}{'user':<8}{'time':<18}{'device':<10}{'sens':>5}{'MB':>8}{'risk':>6}")
+    for x in s.sort_values(["risk", "rule_score", "download_mb"], ascending=False).head(10).itertuples():
+        print(f"{x.session:<9}{x.user:<8}{x.time:%d-%b %H:%M}   {x.device:<10}"
+              f"{int(x.sensitive):>5}{x.download_mb:>8.1f}{x.risk:>6.0f}")
+    print("\n" + line + "\n STEP 5: INCIDENT TIMELINE - " +
+          f"{top.user} / {top.session}" + "\n" + line)
+    for e in timeline(top, auth, app, files).head(12).itertuples():
+        print(f"{e.time:%H:%M:%S}  {e.source:<15}{e.detail}")
+    print("...\n")
     print(narrative(top))
+    print(line + "\nOutputs saved to output/: sessions_scored.csv, model_results.csv,")
+    print("incident_timeline.csv, incident_report.md, feature_importance.png, model.joblib")
+    print("Next: streamlit run dashboard.py")
 
 
 if __name__ == "__main__":
