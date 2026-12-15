@@ -148,10 +148,45 @@ def main():
     joblib.dump(models[best].fit(X, s.label), "output/model.joblib")
 
     rf = models["Random Forest"].fit(X, s.label)
-    pd.Series(rf.feature_importances_, index=FEATURES).sort_values().plot.barh(
-        figsize=(8, 4), color="#2563eb", title="Random Forest feature importance")
+    imp = pd.Series(rf.feature_importances_, index=FEATURES).sort_values()
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    ax.barh(imp.index, imp.values, color=[
+            "#f59e0b" if f in FEATURES[:5] else "#2563eb" for f in imp.index])
+    ax.set_title("Random Forest feature importance")
+    ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color="#f59e0b"), plt.Rectangle((0, 0), 1, 1, color="#2563eb")],
+              labels=["Login feature", "Activity feature"], loc="lower right")
     plt.tight_layout()
     plt.savefig("output/feature_importance.png", dpi=150)
+    plt.close()
+
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    metrics, cols, w = ["precision", "recall", "f1", "PR_AUC"], [
+        "#2563eb", "#f59e0b", "#10b981", "#8b5cf6"], 0.2
+    for i, (m, c) in enumerate(zip(metrics, cols)):
+        bars = ax.bar(np.arange(len(results)) + (i - 1.5) * w,
+                      results[m], w, label=m.replace("_", "-"), color=c)
+        ax.bar_label(bars, fmt="%.2f", fontsize=7)
+    ax.set_xticks(range(len(results)))
+    ax.set_xticklabels(results.model, fontsize=9)
+    ax.set_ylim(0, 1.15)
+    ax.set_title("Model comparison")
+    ax.legend(ncol=4, loc="upper left")
+    plt.tight_layout()
+    plt.savefig("output/model_comparison.png", dpi=150)
+    plt.close()
+
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    ax.hist([s[s.label == 0].risk, s[s.label == 1].risk], bins=25, stacked=True,
+            color=["#60a5fa", "#dc2626"], label=["Benign sessions", "Malicious sessions"])
+    ax.set_yscale("log")
+    ax.axvline(50, ls="--", color="#10b981",
+               lw=2, label="Alert threshold (50)")
+    ax.set_xlabel("Risk score")
+    ax.set_ylabel("Sessions (log scale)")
+    ax.set_title("Risk score distribution")
+    ax.legend()
+    plt.tight_layout()
+    plt.savefig("output/risk_distribution.png", dpi=150)
     plt.close()
 
     top = s.sort_values(
@@ -186,7 +221,7 @@ def main():
     print("...\n")
     print(narrative(top))
     print(line + "\nOutputs saved to output/: sessions_scored.csv, model_results.csv,")
-    print("incident_timeline.csv, incident_report.md, feature_importance.png, model.joblib")
+    print("incident_timeline.csv, incident_report.md, model.joblib and 3 charts (.png)")
     print("Next: streamlit run dashboard.py")
 
 
